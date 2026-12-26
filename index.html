@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Киносовет · MovieLens</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--accent:#ffffff;--muted:#afafaf;--line:#343434}
+body{margin:0;background:#111111;color:#fafafa;font:16px/1.35 Arial,sans-serif}
+main,header,footer{width:min(90%,1300px);margin:auto}
+header,footer,.row,.brand,.models,nav,.tools,.tags,.button,.meta{display:flex;align-items:center}
+header,footer,.row,.tools{justify-content:space-between}
+header{height:82px;border-bottom:1px solid var(--line);gap:12px}
+.brand{font-size:25px;letter-spacing:-1.2px;font-weight:700;gap:10px}
+.brand svg{height:32px}
+button,input,select{font:inherit;color:inherit;background:none;border:none;padding:0}
+button,select{cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #dbdbdb;outline-offset:3px}
+.models{font-size:14px;gap:16px;color:var(--muted)}
+nav{background:#242424;padding:4px;border-radius:24px}
+nav button{padding:8px 18px;font-weight:600;border-radius:20px}
+nav [aria-pressed=true]{color:#111111;background:white}
+nav [aria-pressed=false]:hover,.link:hover{color:white}
+.row{margin:36px 0 25px;gap:20px}
+h1{font-size:clamp(34px,3.8vw,56px);line-height:1.04;letter-spacing:-.05em;margin:0 0 12px}
+p{margin:0;color:var(--muted)}
+.button{background:var(--accent);border-radius:14px;font-weight:bold;gap:23px;padding:17px 23px;color:#101010;white-space:nowrap;justify-content:center}
+.button:hover{background:#dedede}
+.button:disabled{background:#333333;color:#b3b3b3;cursor:default}
+.button svg{width:20px}
+.tools{gap:12px;margin:0 0 24px}
+.search,select{background:#202020;border:1px solid var(--line);border-radius:12px;height:48px;display:flex;align-items:center;padding:0 16px;gap:12px;font-size:15px}
+.search{width:420px;max-width:60%;color:var(--muted)}
+.search:focus-within{border-color:var(--accent)}
+input[type=search]{width:100%;outline:0;color:white;min-width:0}
+input::placeholder{color:var(--muted)}
+select{margin-right:auto;max-width:38%;border-right:12px solid #202020}
+.count,.link,footer{font-size:14px;color:var(--muted)}
+.link{text-decoration:underline;text-underline-offset:3px}
+.tags{gap:9px;flex-wrap:wrap;margin:0 0 25px}
+.tag{font-size:14px;border:1px solid #474747;border-radius:24px;padding:8px 14px;display:flex;align-items:center;gap:12px}
+.tag:hover{border-color:var(--accent)}
+.tag svg{width:14px;transform:rotate(45deg)}
+#grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:26px 18px}
+.card{text-align:left;min-width:0;align-self:start;border-radius:14px;position:relative}
+.art{border-radius:14px;overflow:hidden;position:relative;display:block;width:100%;aspect-ratio:1.57;background:#242424}
+.art>svg{display:block;width:100%;height:100%;transition:transform .28s}
+.card:hover .art>svg{transform:scale(1.06)}
+.card[aria-pressed=true] .art:after{content:'';position:absolute;inset:0;border:3px solid var(--accent);border-radius:inherit}
+.badge,.pick{position:absolute;background:#111111cf;border-radius:18px;display:grid;place-items:center;top:10px}
+.badge{left:10px;font-size:14px;font-weight:bold;padding:5px 11px}
+.pick{right:10px;width:32px;height:32px}
+.pick svg{width:19px}
+.card:hover .pick,.card[aria-pressed=true] .pick{background:var(--accent);color:black}
+.title{display:block;font-size:18px;font-weight:bold;margin:11px 0 5px;line-height:1.18;letter-spacing:-.4px;overflow-wrap:anywhere}
+.meta{gap:7px;font-size:14px;color:var(--muted);flex-wrap:wrap}
+.rating{color:#ffffff;white-space:nowrap;font-weight:bold;margin-right:3px}
+#more{margin:32px auto 0;background:#242424;color:white}
+footer{padding:20px 0 28px;border-top:1px solid var(--line);margin-top:42px;gap:16px;flex-wrap:wrap}
+[hidden]{display:none!important}
+#empty{margin-top:40px}
+@media(max-width:1060px){#grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:840px){#grid{grid-template-columns:repeat(3,minmax(0,1fr))}.models span,.count{display:none}.row{align-items:flex-start;flex-direction:column}.search{width:100%}select{width:38%;margin-left:auto}}
+@media(max-width:650px){header{flex-direction:column;height:auto;padding:16px 0}nav button{padding:8px 13px}#grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 10px}.title{font-size:16px}.meta{font-size:12px;gap:4px}.tools{gap:6px}.search,select{padding:0 8px;font-size:14px}.search{gap:5px}.row{margin-top:22px}.button{width:100%}.pick{right:6px;top:6px;width:27px;height:27px}.badge{top:6px;left:6px;font-size:12px}}
+
+.art{aspect-ratio:2/3;background:#242424}
+.art>svg{filter:grayscale(1);object-fit:cover}
+.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .2s,transform .28s}
+.art img.ready{opacity:1}
+.card:hover img{transform:scale(1.035)}
+.pick,.badge{background:#000c;color:white;box-shadow:0 0 0 1px #ffffff42}
+.card[aria-pressed=true] .art:after{box-shadow:inset 0 0 0 2px #0009}
+@media(min-width:1150px){#grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+</style>
+<body>
+<header>
+<div class="brand"><svg viewBox="0 0 38 32" fill="#ff6845"><path d="M1 6Q1 1 6 4L22 14Q25 16 22 18L6 28Q1 31 1 26Z"/><path d="M17 4L34 15Q36 16 34 17L17 28" stroke="#ff6845" stroke-width="5" stroke-linecap="round" fill="none"/></svg>Киносовет</div>
+<div class="models"><span>Алгоритм</span><nav aria-label="Алгоритм"><button data-method="knn">Item-CF</button><button data-method="svd">SVD</button><button data-method="popular">Популярность</button></nav></div>
+</header>
+<main>
+<div class="row"><div><h1 id="heading">Что тебе нравится?</h1><p id="subtitle">Выбери один или несколько фильмов, чтобы получить рекомендации.</p></div><button class="button" id="action" disabled>Показать топ-10</button></div>
+<div id="tags" class="tags" hidden></div>
+<div class="tools" id="tools">
+<label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg><input id="query" type="search" placeholder="Поиск по названию или году" aria-label="Поиск по оригинальному названию или году"></label>
+<select id="genre" aria-label="Жанр"><option value="">Все жанры</option></select>
+<span id="count" class="count"></span>
+</div>
+<div id="grid"></div>
+<p id="empty" hidden>Ничего не найдено. Попробуй оригинальное название или другой жанр.</p>
+<button id="more" class="button" hidden>Показать ещё</button>
+</main>
+<footer><span>MovieLens 100K · GroupLens</span><span>★ Средняя оценка зрителей из 5</span></footer>
+<script src="posters.js"></script>
+<script src="data.js"></script>
+<script>
+if(typeof movies==="undefined" || typeof models==="undefined"){document.querySelector(".models").hidden=true;document.querySelector("main").innerHTML="<h1 style=margin-top:48px>Подготовь данные</h1><p>Установи зависимости по инструкции в README, выполни <code>python train.py</code> в папке проекта и обнови страницу.</p>"}else{
+const $=id=>document.getElementById(id)
+const icon=path=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'
+const plus=icon('M12 4v16M4 12h16')
+const arrow=icon('M4 12h16M13 5l7 7-7 7')
+const presets={
+50:0,258:1,100:2,181:3,294:4,286:5,288:6,1:7,300:8,121:9,174:5,127:6,56:4,7:9,98:9,210:8,204:4}
+function poster(id){
+ const n=presets[id]??(id*7+Math.floor(id/9))%10
+ const colors=['251d45 fa6544 ffc477 18152d','10162e 549ebd c8f9ee 101a29','597e9a effcff ffffff 193746','290e2d ba3159 f7c988 1a1120','f89b28 ffd672 fff3af b42a2e','bf5429 fce492 fffdb5 48211e','150d18 a61929 ff795c 160e16','3881df aae4ff fff9e7 2545ac','221a46 e88481 ffa07c 161836','0b1821 42736e c0e682 071620']
+ const [a,b,c,d]=colors[n].split(' ').map(v=>'#'+v)
+ const rep=(k,f)=>Array.from({length:k},(_,i)=>f(i)).join('')
+ let seed=id*17+1
+ const rnd=()=>((seed=seed*16807%2147483647)/2147483647)
+ const x=100+Math.floor(rnd()*125)
+ const disk=(u,v,r,color,op=1)=>'<circle cx="'+u+'" cy="'+v+'" r="'+r+'" fill="'+color+'" opacity="'+op+'"/>'
+ const path=(p,color=d,op=1)=>'<path d="'+p+'" fill="'+color+'" opacity="'+op+'"/>'
+ const ridges=rep(3,i=>path('M0 '+(122+i*22)+rep(13,j=>' L'+j*28+' '+Math.round(79+i*34+44*rnd()))+'V205H0Z',d,[.32,.56,1][i]))
+ const stars=rep(55,()=>disk(Math.floor(320*rnd()),Math.floor(150*rnd()),rnd()>.85?1.3:.6,c,.7))
+ const skyline=rep(32,i=>'<rect x="'+i*10+'" y="'+(130+Math.floor(47*rnd()))+'" width="11" height="90" fill="'+d+'"/>')
+ let art=''
+ switch(n){
+ case 0:art=stars+disk(x,96,40,c)+disk(x+68,69,18,'#ffefe3')+ridges;break
+ case 1:art=stars+disk(210,152,119,d)+disk(210,156,120,a)+path('M-25 170Q188 125 362 7Q235 119 -25 183Z',c)+disk(69,75,13,c);break
+ case 2:art=disk(x,54,24,c)+ridges+path('M0 135Q120 117 320 158V210H0Z',b)+path('M130 134L67 210H255L142 134Z',a,.42)+path('M119 153h35l-5 -13h-23Z M114 153h44v12h-44Z','#cf3c30')+path('M126 151h21l-2 -8h-15Z',d)+stars;break
+ case 3:art=stars+disk(x,104,72,c)+rep(9,i=>path('M0 '+(88+i*9)+'h320v'+(1+i*.7)+'H0Z',a))+ridges;break
+ case 4:art=rep(18,i=>'<g transform="rotate('+i*20+' 160 102)">'+path('M160 102L120 -120H160Z',c,.45)+'</g>')+disk(160,102,65,d)+disk(160,102,56,c)+disk(141,88,7,d)+disk(179,88,7,d)+path('M123 111Q160 135 197 111Q160 168 123 111Z');break
+ case 5:art=disk(x,90,52,c)+rep(4,i=>path('M0 '+(83+i*32)+'Q110 '+(174+i*16)+' 320 '+(81+i*41)+'V210H0Z',d,.24+i*.24));break
+ case 6:art=path('M0 89Q151 12 320 110Q152 195 0 89Z',c)+disk(157,98,50,d)+disk(157,98,34,b)+disk(157,98,18,d)+disk(176,82,8,c)+path('M190 134l17 68 3 -77Z');break
+ case 7:art=rep(5,i=>{let u=320*rnd(),v=195*rnd();return disk(u,v,23,c)+disk(u-22,v+6,17,c)+disk(u+21,v+9,14,c)})+'<g transform="rotate(18 160 100)">'+path('M160 33L177 83L232 83L188 116L206 170L160 138L115 170L132 116L88 83L143 83Z','#ffd140')+'</g>';break
+ case 8:art=stars+disk(110,100,54,c)+path('M0 173L220 84L310 63L248 98L60 199Z',c,.7)+path('M50 119L112 87L98 76L109 72L140 79L209 47L225 49L155 89L156 130L144 135L130 99L69 122Z')+skyline;break
+ case 9:art=stars+path('M127 76L50 204H265L190 76Z',c,.5)+'<ellipse cx="160" cy="72" rx="120" ry="15" fill="'+d+'"/>'+disk(160,67,26,d)+'<ellipse cx="160" cy="83" rx="53" ry="5" fill="'+c+'"/>'+skyline
+ }
+ return '<svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 320 204" aria-hidden="true"><defs><linearGradient id="g'+id+'" x2="0" y2="1"><stop stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient></defs><rect width="320" height="204" fill="url(#g'+id+')"/>'+art+'</svg>'
+}
+const key=m=>m.title.toLowerCase()+'|'+m.year
+const unique=new Map()
+for(const m of [...movies].sort((a,b)=>b.count-a.count||a.id-b.id)){
+ if(!unique.has(key(m)) && m.title!=='unknown')unique.set(key(m),m)
+}
+const catalog=[...unique.values()]
+const selected=new Set()
+let results=false,method='knn',limit=20
+const genre=$('genre'),query=$('query'),grid=$('grid'),tags=$('tags'),action=$('action')
+for(const g of [...new Set(catalog.flatMap(m=>m.genres))].sort((a,b)=>a.localeCompare(b,'ru')))genre.add(new Option(g,g))
+function recommend(){
+ const scores=new Float64Array(movies.length)
+ if(method==='popular')scores.set(models.popular)
+ else{
+  for(const id of selected){
+   const row=models[method][id-1]
+   for(let j=0;j<row.length;j++)scores[j]+=row[j]
+  }
+  for(let j=0;j<scores.length;j++)scores[j]/=selected.size
+ }
+ return catalog.filter(m=>!selected.has(m.id)).sort((a,b)=>scores[b.id-1]-scores[a.id-1]||a.id-b.id).slice(0,10)
+}
+const fmt=n=>n.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2})
+function card(m,index){
+ const node=document.createElement(results?'article':'button')
+ node.className='card'
+ node.dataset.id=m.id
+ node.title=m.title+' · '+m.genres.join(', ')+' · Оценок: '+m.count
+ const rank=results?'<span class="badge">'+(index+1)+'</span>':'<span class="pick"></span>'
+ node.innerHTML='<span class="art">'+poster(m.id)+rank+'</span><span class="title"></span><span class="meta"><span class="rating">★ '+fmt(m.rating)+'</span></span>'
+ const imdb=typeof posterIds==='undefined'?null:posterIds[m.id]
+ if(imdb){
+  const image=new Image()
+  image.alt=''
+  image.loading='lazy'
+  image.referrerPolicy='no-referrer'
+  image.onload=()=>image.classList.add('ready')
+  const sources=['https://images.metahub.space/poster/small/tt'+imdb+'/img','https://images.metahub.space/poster/medium/tt'+imdb+'/img','https://images.metahub.space/poster/large/tt'+imdb+'/img']
+  function next(){
+   if(!sources.length||(!navigator.onLine&&sources[0].startsWith('https')))return image.remove()
+   image.src=sources.shift()
+  }
+  image.onerror=next
+  node.querySelector('.art').insertBefore(image,node.querySelector('.pick,.badge'))
+  next()
+ }
+ node.querySelector('.title').textContent=m.title
+ node.querySelector('.meta').append([m.year||'',m.genres[0]].filter(Boolean).join(' · '))
+ if(!results)node.onclick=()=>toggle(m.id)
+ return node
+}
+function toggle(id){
+ if(selected.has(id))selected.delete(id)
+ else selected.add(id)
+ if(results){results=selected.size>0;render()}
+ else selection()
+}
+function selection(){
+ action.disabled=!selected.size
+ tags.replaceChildren()
+ tags.hidden=!selected.size
+ for(const id of selected){
+  const button=document.createElement('button')
+  button.className='tag'
+  const m=movies[id-1]
+  button.textContent=m.title
+  button.insertAdjacentHTML('beforeend',plus)
+  button.setAttribute('aria-label','Убрать '+m.title)
+  button.onclick=()=>toggle(id)
+  tags.append(button)
+ }
+ if(selected.size){
+  const clear=document.createElement('button')
+  clear.textContent='Сбросить'
+  clear.className='link'
+  clear.onclick=()=>{selected.clear();results=false;render()}
+  tags.append(clear)
+ }
+ if(!results)for(const button of grid.children){
+  const checked=selected.has(Number(button.dataset.id))
+  button.setAttribute('aria-pressed',checked)
+  button.querySelector('.pick').innerHTML=checked?icon('M4 13l5 5L20 6'):plus
+ }
+}
+function render(){
+ for(const button of document.querySelectorAll('nav button'))button.setAttribute('aria-pressed',button.dataset.method===method)
+ $('heading').textContent=results?(method==='popular'?'Популярные фильмы':'Твой топ-10'):'Что тебе нравится?'
+ const copy={knn:'Выбрали фильмы, которые нравятся тем же зрителям.',svd:'Нашли фильмы с похожими скрытыми признаками.',popular:'По числу оценок 4 и 5. Выбранные фильмы исключены.'}
+ $('subtitle').textContent=results?copy[method]:'Выбери один или несколько фильмов, чтобы получить рекомендации.'
+ action.innerHTML=results?'Изменить выбор':'Показать топ-10'+arrow
+ $('tools').hidden=results
+ const text=query.value.toLowerCase().trim()
+ const list=results?recommend():catalog.filter(m=>(!genre.value||m.genres.includes(genre.value))&&(m.title+' '+m.year).toLowerCase().includes(text))
+ $('count').textContent='В каталоге: '+list.length
+ $('more').hidden=results||list.length<=limit
+ $('empty').hidden=!!list.length
+ $('empty').textContent=results?'Убери несколько фильмов из выбора.':'Ничего не найдено. Попробуй оригинальное название или другой жанр.'
+ grid.replaceChildren(...list.slice(0,limit).map(card))
+ selection()
+}
+for(const button of document.querySelectorAll('nav button'))button.onclick=()=>{method=button.dataset.method;render()}
+action.onclick=()=>{results=!results;render();window.scrollTo(0,0)}
+$('more').onclick=()=>{limit+=20;render()}
+query.oninput=genre.onchange=()=>{limit=20;render()}
+render()
+}
+</script>
+</body>
+</html>
